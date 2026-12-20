@@ -78,7 +78,7 @@ function MyBookingsPage() {
             {filteredBookings.map((booking) => (
               <Box className="saved-booking" key={booking.id}>
                 <Box className="saved-booking-details">
-                  <Typography component="h2" className="saved-booking-name">
+                  <Typography component="h3" className="saved-booking-name">
                     {booking.restaurantName}
                   </Typography>
                   <Typography component="p" className="saved-booking-address">
