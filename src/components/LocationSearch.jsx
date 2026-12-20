@@ -12,6 +12,10 @@ import {
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { getCities, getStates } from "../services/restaurantApi.js";
+import {
+  fallbackLocations,
+  fallbackStates,
+} from "../services/locationFallbacks.js";
 
 const suggestions = [
   "Restaurants",
@@ -27,7 +31,7 @@ function LocationSearch({
   initialCity = "",
 }) {
   const navigate = useNavigate();
-  const [states, setStates] = useState([]);
+  const [states, setStates] = useState(fallbackStates);
   const [cityOptions, setCityOptions] = useState({
     state: "",
     cities: [],
@@ -37,14 +41,11 @@ function LocationSearch({
   const [city, setCity] = useState(initialCity);
   const [statesLoading, setStatesLoading] = useState(true);
   const [error, setError] = useState("");
-  const stateItems =
-    state && !states.includes(state) ? [state, ...states] : states;
+  const stateItems = state && !states.includes(state) ? [state, ...states] : states;
   const cities =
     cityOptions.state === state
       ? cityOptions.cities
-      : initialState === state && initialCity
-        ? [initialCity]
-        : [];
+      : fallbackLocations[state] || (initialCity ? [initialCity] : []);
   const citiesLoading = Boolean(state) && cityOptions.state !== state;
 
   useEffect(() => {
@@ -66,10 +67,20 @@ function LocationSearch({
     const controller = new AbortController();
 
     getCities(state, controller.signal)
-      .then((items) => setCityOptions({ state, cities: items, error: "" }))
+      .then((items) =>
+        setCityOptions({
+          state,
+          cities: items.length ? items : (fallbackLocations[state] || []),
+          error: "",
+        }),
+      )
       .catch((requestError) => {
         if (!controller.signal.aborted) {
-          setCityOptions({ state, cities: [], error: requestError.message });
+          setCityOptions({
+            state,
+            cities: fallbackLocations[state] || [],
+            error: requestError.message,
+          });
         }
       });
 
@@ -102,7 +113,7 @@ function LocationSearch({
           sx={{ alignItems: "stretch" }}
         >
           <Box id="state" className="location-control">
-            <FormControl fullWidth disabled={statesLoading}>
+            <FormControl fullWidth>
               <Select
                 aria-label="State"
                 displayEmpty
@@ -128,7 +139,7 @@ function LocationSearch({
             </FormControl>
           </Box>
           <Box id="city" className="location-control">
-            <FormControl fullWidth disabled={!state || citiesLoading}>
+            <FormControl fullWidth disabled={!state}>
               <Select
                 aria-label="City"
                 displayEmpty
@@ -153,7 +164,7 @@ function LocationSearch({
             id="searchBtn"
             type="submit"
             variant="contained"
-            disabled={statesLoading || !state || !city}
+            disabled={!state || !city}
             className="search-button"
           >
             <span className="search-button-icon" aria-hidden="true" />
