@@ -41,7 +41,8 @@ function LocationSearch({
   const [city, setCity] = useState(initialCity);
   const [statesLoading, setStatesLoading] = useState(true);
   const [error, setError] = useState("");
-  const stateItems = state && !states.includes(state) ? [state, ...states] : states;
+  const stateItems =
+    state && !states.includes(state) ? [state, ...states] : states;
   const cities =
     cityOptions.state === state
       ? cityOptions.cities
@@ -70,7 +71,7 @@ function LocationSearch({
       .then((items) =>
         setCityOptions({
           state,
-          cities: items.length ? items : (fallbackLocations[state] || []),
+          cities: items.length ? items : fallbackLocations[state] || [],
           error: "",
         }),
       )
